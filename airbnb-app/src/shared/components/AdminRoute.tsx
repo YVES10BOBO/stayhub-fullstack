@@ -1,0 +1,32 @@
+import { Navigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { useRef } from 'react';
+import type { ReactNode } from 'react';
+import { useAuth } from '../../features/auth/hooks/useAuth';
+
+interface Props {
+  children: ReactNode;
+}
+
+export function AdminRoute({ children }: Props) {
+  const { isAuthenticated, user } = useAuth();
+  const toastShown = useRef(false);
+
+  if (!isAuthenticated) {
+    if (!toastShown.current) {
+      toastShown.current = true;
+      setTimeout(() => toast('Please log in as admin', { icon: '🔒' }), 0);
+    }
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user?.role !== 'ADMIN') {
+    if (!toastShown.current) {
+      toastShown.current = true;
+      setTimeout(() => toast('Admin access only', { icon: '⛔' }), 0);
+    }
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+}
